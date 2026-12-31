@@ -1,0 +1,8 @@
+{
+  "name": "Luceafărul — Mihai Eminescu | Ediție Critică Interactivă",
+  "description": "Pagină interactivă dedicată poemului Luceafărul de Mihai Eminescu: textul integral al celor 98 de strofe, structura pe cinci tablouri, geneza, variantele și analiza literară completă.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
