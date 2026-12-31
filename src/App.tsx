@@ -13,7 +13,6 @@ import { DictionarySection } from './components/DictionarySection';
 import { MarginalArchiveRail } from './components/MarginalArchiveRail';
 import { QuizSection } from './components/QuizSection';
 import { AccessGate, readInitialUnlockState } from './components/AccessGate';
-import { downloadGitHubPagesZip, isEditorEnvironment } from './utils/githubExport';
 
 const COZORICI_YOUTUBE_ID = 't6bzuiCPxqw';
 
@@ -28,10 +27,6 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<ActiveSection>('home');
   const [quizSessionSeed, setQuizSessionSeed] = useState<number>(() => Date.now());
   const [isRecitationOpen, setIsRecitationOpen] = useState<boolean>(false);
-  const [isExportingZip, setIsExportingZip] = useState<boolean>(false);
-  const [exportError, setExportError] = useState<string>('');
-
-  const showEditorExport = isEditorEnvironment();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -184,19 +179,6 @@ export default function App() {
     }, 100);
   };
 
-  const handleExportGitHubZip = async () => {
-    if (isExportingZip) return;
-    setIsExportingZip(true);
-    setExportError('');
-    try {
-      await downloadGitHubPagesZip();
-    } catch (err) {
-      setExportError(err instanceof Error ? err.message : 'Eroare la generarea arhivei ZIP.');
-    } finally {
-      setIsExportingZip(false);
-    }
-  };
-
   if (!isUnlocked) {
     return (
       <AccessGate
@@ -222,10 +204,6 @@ export default function App() {
         onOpenStructureTablou={handleOpenStructureFromSearch}
         onOpenAnalysisTopic={handleOpenAnalysisFromSearch}
         onOpenDictionaryTerm={handleOpenDictionaryFromSearch}
-        showEditorExport={showEditorExport}
-        isExportingZip={isExportingZip}
-        exportError={exportError}
-        onExportGitHubZip={handleExportGitHubZip}
       />
 
       <main className="flex-1">
