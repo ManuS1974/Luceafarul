@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 
+const withBase = (path: string): string =>
+  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
 export interface ArchivalPortrait {
   id: string;
   year: string;
@@ -16,7 +19,7 @@ export const EMINESCU_PORTRAITS: ArchivalPortrait[] = [
     city: 'Praga',
     photographer: 'Atelier Jan Tomáš',
     caption: 'Primul portret fotografic cunoscut al tânărului Mihai Eminescu (19 ani), realizat la Praga în 1869.',
-    src: '/src/assets/images/eminescu_portrait_1869_1797144953184.jpg',
+    src: withBase('src/assets/images/eminescu_portrait_1869_1797144953184.jpg'),
   },
   {
     id: 'bucuresti-1878',
@@ -24,7 +27,7 @@ export const EMINESCU_PORTRAITS: ArchivalPortrait[] = [
     city: 'București',
     photographer: 'Atelier Franz Duschek',
     caption: 'Portretul din perioada bucureșteană (1878), din anii activității intense la „Timpul” și ai redactării primelor variante ale „Luceafărului”.',
-    src: '/src/assets/images/eminescu_portrait_1878_1797144953883.jpg',
+    src: withBase('src/assets/images/eminescu_portrait_1878_1797144953883.jpg'),
   },
   {
     id: 'iasi-1884',
@@ -32,7 +35,7 @@ export const EMINESCU_PORTRAITS: ArchivalPortrait[] = [
     city: 'Iași',
     photographer: 'Atelier Nestor Heck',
     caption: 'Portretul de la Iași (1884), realizat la un an după publicarea formei definitive a poemului „Luceafărul” (1883).',
-    src: '/src/assets/images/eminescu_portrait_1884_1797144954031.jpg',
+    src: withBase('src/assets/images/eminescu_portrait_1884_1797144954031.jpg'),
   },
   {
     id: 'botosani-1887',
@@ -40,38 +43,38 @@ export const EMINESCU_PORTRAITS: ArchivalPortrait[] = [
     city: 'Botoșani',
     photographer: 'Atelier Jean Bielig',
     caption: 'Ultimul portret fotografic al poetului, realizat la Botoșani în 1887.',
-    src: '/src/assets/images/eminescu_portrait_1887_1797144954844.jpg',
+    src: withBase('src/assets/images/eminescu_portrait_1887_1797144954844.jpg'),
   },
 ];
 
 export const ARCHIVAL_PLATES = {
   manuscript: {
-    src: '/src/assets/images/luceafarul_manuscript_page_1797146620830.jpg',
+    src: withBase('src/assets/images/luceafarul_manuscript_page_1797146620830.jpg'),
     title: 'Eșantion de manuscris „Luceafărul”',
     caption: 'Filă de manuscris cu strofe din „Luceafărul” și corecturi în cerneală sepia (fondul manuscriselor eminesciene).',
   },
   nocturnalLake: {
-    src: '/src/assets/images/luceafarul_nocturnal_landscape_1797144954933.jpg',
+    src: withBase('src/assets/images/luceafarul_nocturnal_landscape_1797144954933.jpg'),
     title: 'Peisaj nocturn: lacul, teii și luna',
     caption: 'Decor romantic eminescian: lacul liniștit, teii înfloriți, lumina selenar-stelară și contemplația nocturnă.',
   },
   tablou1: {
-    src: '/src/assets/images/tablou_1_fereastra_1798827588254.jpg',
+    src: withBase('src/assets/images/tablou_1_fereastra_1798827588254.jpg'),
     title: 'Fereastra și Luceafărul deasupra mării',
     caption: 'Tabloul I: contemplarea astrului la fereastra castelului.',
   },
   tablou2: {
-    src: '/src/assets/images/tablou_2_metamorfoza_1798827589270.jpg',
+    src: withBase('src/assets/images/tablou_2_metamorfoza_1798827589270.jpg'),
     title: 'Oglinda metamorfozelor: înger și demon',
     caption: 'Tabloul II: cele două întrupări ale Luceafărului reflectate în oglindă.',
   },
   tablou3: {
-    src: '/src/assets/images/tablou_3_castel_idila_1798827590377.jpg',
+    src: withBase('src/assets/images/tablou_3_castel_idila_1798827590377.jpg'),
     title: 'Idila pământeană la castel',
     caption: 'Tabloul III: apropierea dintre Cătălin și Cătălina în decor terestru.',
   },
   tablou4: {
-    src: '/src/assets/images/tablou_4_zbor_cosmic_1798827588917.jpg',
+    src: withBase('src/assets/images/tablou_4_zbor_cosmic_1798827588917.jpg'),
     title: 'Zborul cosmic spre haosul primordial',
     caption: 'Tabloul IV: călătoria intersiderală a lui Hyperion spre Demiurg.',
   },
@@ -120,7 +123,7 @@ export const ArchivalImage: React.FC<ArchivalImageProps> = ({
 // Semnătura olografă autentică a poetului Mihai Eminescu
 export const EminescuSignatureSvg: React.FC<{ className?: string }> = ({ className = 'h-16 w-auto' }) => (
   <img
-    src="/assets/aistudio/Semn_tur__poet_12280f80.png"
+    src={withBase('assets/aistudio/Semn_tur__poet_12280f80.png')}
     alt="Semnătura olografă a lui Mihai Eminescu"
     referrerPolicy="no-referrer"
     className={`object-contain mix-blend-multiply dark:invert dark:mix-blend-screen select-none ${className}`}
