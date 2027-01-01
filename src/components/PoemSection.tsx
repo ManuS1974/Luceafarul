@@ -1,6 +1,7 @@
 import React from 'react';
 import { Headphones } from 'lucide-react';
 import { POEM_HEADER, STANZAS, Stanza } from '../data/poemText';
+import { renderHighlightedText } from '../utils/highlightMatch';
 import {
   ARCHIVAL_PLATES,
   ArchivalImage,
@@ -16,6 +17,8 @@ interface PoemSectionProps {
   activeTablouFilter: number | 'all';
   onSelectTablouFilter: (tablou: number | 'all') => void;
   onOpenRecitation: () => void;
+  highlightedStanzaNumber?: number | null;
+  highlightedTerm?: string | null;
 }
 
 const TABLOU_FILTERS: { value: number | 'all'; label: string }[] = [
@@ -27,79 +30,88 @@ const TABLOU_FILTERS: { value: number | 'all'; label: string }[] = [
   { value: 5, label: 'Tabloul V (86–98)' },
 ];
 
-const SEQUENCE_ROMANS: Record<number, string> = {
-  1: 'I',
-  2: 'II',
-  3: 'III',
-  4: 'IV',
-  5: 'V',
-};
-
 export const PoemSection: React.FC<PoemSectionProps> = ({
   fontScale,
   activeTablouFilter,
   onSelectTablouFilter,
   onOpenRecitation,
+  highlightedStanzaNumber = null,
+  highlightedTerm = null,
 }) => {
   const stanzaTextClass =
     fontScale === 'projector' ? 'text-[17px] leading-[1.42]' : 'text-[15px] leading-[1.38]';
 
-  const renderStanza = (stanza: Stanza) => (
-    <article
-      key={stanza.number}
-      id={`strofa-${stanza.number}`}
-      className="break-inside-avoid mb-4"
-    >
-      <div
-        className={`text-stone-900 dark:text-slate-100 ${stanzaTextClass} ${
-          stanza.isBold ? 'font-bold text-stone-950 dark:text-amber-200' : 'font-normal'
+  const visibleStanzas =
+    activeTablouFilter === 'all'
+      ? STANZAS
+      : STANZAS.filter((s) => s.tablou === activeTablouFilter);
+
+  const handleFilterClick = (val: number | 'all') => {
+    onSelectTablouFilter(val);
+    requestAnimationFrame(() => {
+      document.getElementById('poem-sheet')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    });
+  };
+
+  const renderStanza = (stanza: Stanza) => {
+    const isHighlighted = highlightedStanzaNumber === stanza.number;
+    return (
+      <article
+        key={stanza.number}
+        id={`strofa-${stanza.number}`}
+        className={`break-inside-avoid mb-4 scroll-mt-24 ${
+          isHighlighted
+            ? 'p-2 -mx-2 border-l-4 border-l-amber-700 dark:border-l-amber-400 bg-amber-100/75 dark:bg-amber-900/35 ring-1 ring-amber-700/60 dark:ring-amber-400/60'
+            : ''
         }`}
       >
-        {stanza.lines.map((line, idx) => (
-          <p key={idx} className="m-0">
-            {idx === 0 && (
-              <span className="font-bold tabular-nums text-red-700 dark:text-rose-400 mr-1.5">
-                {stanza.number}.
-              </span>
-            )}
-            {line}
-          </p>
-        ))}
-      </div>
-
-      {stanza.separatorAfter?.isMidSectionDivider && (
         <div
-          role="separator"
-          aria-label="Delimitare întâlniri"
-          className="mt-4 mb-1 mx-auto w-[82%] h-[2.5px] rounded-full bg-red-700 dark:bg-rose-400"
-        />
-      )}
-    </article>
-  );
+          className={`text-stone-900 dark:text-slate-100 ${stanzaTextClass} ${
+            stanza.isBold ? 'font-bold text-stone-950 dark:text-amber-200' : 'font-normal'
+          }`}
+        >
+          {stanza.lines.map((line, idx) => (
+            <p key={idx} className="m-0">
+              {idx === 0 && (
+                <span className="font-bold tabular-nums text-red-700 dark:text-rose-400 mr-1.5">
+                  {stanza.number}.
+                </span>
+              )}
+              {isHighlighted && highlightedTerm ? renderHighlightedText(line, highlightedTerm) : line}
+            </p>
+          ))}
+        </div>
 
-  const sequenceIds =
-    activeTablouFilter === 'all' ? [1, 2, 3, 4, 5] : [activeTablouFilter];
+        {stanza.separatorAfter?.isMidSectionDivider && (
+          <div
+            role="separator"
+            aria-label="Delimitare întâlniri"
+            className="mt-4 mb-1 mx-auto w-[82%] border-t border-dotted border-red-700/85 dark:border-rose-400/85"
+          />
+        )}
 
-  const renderSequenceHeader = (seqId: number) => (
-    <div
-      role="separator"
-      aria-label={`Secvența ${SEQUENCE_ROMANS[seqId]}`}
-      className="flex items-center justify-center gap-4 my-5 first:mt-1 px-4"
-    >
-      <span className="h-[2.5px] w-20 sm:w-36 rounded-full bg-red-700 dark:bg-rose-400" />
-      <span className="font-display text-2xl sm:text-[26px] leading-none font-bold text-red-700 dark:text-rose-400 tracking-wide select-none px-1">
-        {SEQUENCE_ROMANS[seqId]}
-      </span>
-      <span className="h-[2.5px] w-20 sm:w-36 rounded-full bg-red-700 dark:bg-rose-400" />
-    </div>
-  );
+        {stanza.separatorAfter?.label && (
+          <div
+            role="separator"
+            aria-label={`Sfârșitul secvenței ${stanza.separatorAfter.label}`}
+            className="mt-3 mb-1 flex items-center justify-end gap-2.5"
+          >
+            <span className="h-[2.5px] w-20 rounded-full bg-red-700 dark:bg-rose-400" />
+            <span className="font-display text-xl leading-none font-bold text-red-700 dark:text-rose-400 select-none">
+              {stanza.separatorAfter.label}
+            </span>
+          </div>
+        )}
+      </article>
+    );
+  };
 
   return (
     <section
       id="poem-text"
       className="py-8 sm:py-12 border-b border-stone-200 dark:border-slate-800 bg-[#FAF7F0] dark:bg-[#0B111E]"
     >
-      <div className={`${fontScale === 'projector' ? 'max-w-none' : 'max-w-[1440px]'} mx-auto px-4 sm:px-6 lg:px-8`}>
+      <div className={`${fontScale === 'projector' ? 'max-w-none' : 'max-w-[1440px]'} mx-auto px-2 sm:px-6 lg:px-8`}>
         {/* Section Toolbar */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-stone-200 dark:border-slate-800">
           <h2 className="text-2xl font-bold text-stone-950 dark:text-amber-50">
@@ -130,7 +142,7 @@ export const PoemSection: React.FC<PoemSectionProps> = ({
               <button
                 key={String(f.value)}
                 type="button"
-                onClick={() => onSelectTablouFilter(f.value)}
+                onClick={() => handleFilterClick(f.value)}
                 className={`inline-flex items-center justify-center w-full px-2.5 py-1.5 text-[12px] leading-tight font-semibold border text-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 ${
                   active
                     ? 'border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-amber-500 text-white dark:text-slate-950'
@@ -152,8 +164,8 @@ export const PoemSection: React.FC<PoemSectionProps> = ({
             <LindenBranchSvg className="w-16 h-16 mx-auto" />
           </aside>
 
-          {/* Center Archival Sheet — Each numbered sequence I–V rendered cleanly in order */}
-          <div className="xl:col-span-10 bg-white dark:bg-[#11192B] border border-stone-300/90 dark:border-slate-700/90 p-5 sm:p-8 shadow-sm">
+          {/* Center Archival Sheet — Each closing stanza carries its red separator + Roman numeral */}
+          <div id="poem-sheet" className="xl:col-span-10 bg-white dark:bg-[#11192B] border border-stone-300/90 dark:border-slate-700/90 p-5 sm:p-8 shadow-sm scroll-mt-20">
             <div className="text-center pb-4 mb-6 border-b border-stone-200 dark:border-slate-700/80">
               <h3 className="text-xl sm:text-2xl font-bold text-stone-950 dark:text-amber-50">
                 {POEM_HEADER.title}
@@ -163,24 +175,14 @@ export const PoemSection: React.FC<PoemSectionProps> = ({
               </p>
             </div>
 
-            <div className="space-y-6">
-              {sequenceIds.map((seqId) => {
-                const seqStanzas = STANZAS.filter((s) => s.tablou === seqId);
-                return (
-                  <div key={seqId} id={`secventa-${seqId}`}>
-                    {renderSequenceHeader(seqId)}
-                    <div
-                      className={`${
-                        activeTablouFilter === 'all'
-                          ? 'columns-1 md:columns-2 xl:columns-4'
-                          : 'columns-1 md:columns-2 xl:columns-3'
-                      } gap-x-8`}
-                    >
-                      {seqStanzas.map(renderStanza)}
-                    </div>
-                  </div>
-                );
-              })}
+            <div
+              className={`${
+                activeTablouFilter === 'all'
+                  ? 'columns-1 md:columns-2 xl:columns-4'
+                  : 'columns-1 md:columns-2 xl:columns-3'
+              } gap-x-8`}
+            >
+              {visibleStanzas.map(renderStanza)}
             </div>
           </div>
 
@@ -202,7 +204,7 @@ export const PoemSection: React.FC<PoemSectionProps> = ({
                 <ArchivalImage
                   src={ARCHIVAL_PLATES.manuscript.src}
                   alt={ARCHIVAL_PLATES.manuscript.title}
-                  fallbackTitle="Manuscris Luceafărul"
+                  fallbackTitle="Manuscris „Luceafărul”"
                   className="w-full h-full object-cover"
                 />
               </div>

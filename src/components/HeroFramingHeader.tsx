@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
-import { BookOpen, Headphones, Maximize2, Minimize2, Monitor, Moon, Sun, X } from 'lucide-react';
+import { BookOpen, Gamepad2, Headphones, Maximize2, Minimize2, Monitor, Moon, Sun, X } from 'lucide-react';
 import {
   ArchivalImage,
   ArchivalPortrait,
   EMINESCU_PORTRAITS,
-  EminescuSignatureSvg,
-  MoonAndStarSvg,
+  PoemHeroTitleBlock,
 } from './RomanticMotifs';
 import { SearchBarHome } from './SearchBarHome';
 import { FontScale } from './PoemSection';
+import { ANALYSIS_TOPICS } from '../data/analysisData';
 
-export type ActiveSection = 'home' | 'poem' | 'structura' | 'analiza' | 'dictionar' | 'test';
+export type ActiveSection = 'home' | 'poem' | 'structura' | 'analiza' | 'dictionar' | 'test' | 'joaca';
 
 interface HeroFramingHeaderProps {
   isDark: boolean;
@@ -19,6 +19,9 @@ interface HeroFramingHeaderProps {
   isFullscreen: boolean;
   onToggleProjectorFullscreen: () => void;
   activeSection: ActiveSection;
+  isTestRunning?: boolean;
+  isGamePlaying?: boolean;
+  onAttemptAbandonTest?: () => void;
   onSelectSection: (section: ActiveSection) => void;
   onOpenRecitation: () => void;
   onOpenStanza: (stanzaNumber: number) => void;
@@ -34,6 +37,9 @@ export const HeroFramingHeader: React.FC<HeroFramingHeaderProps> = ({
   isFullscreen,
   onToggleProjectorFullscreen,
   activeSection,
+  isTestRunning = false,
+  isGamePlaying = false,
+  onAttemptAbandonTest,
   onSelectSection,
   onOpenRecitation,
   onOpenStanza,
@@ -90,44 +96,84 @@ export const HeroFramingHeader: React.FC<HeroFramingHeaderProps> = ({
     { id: 'analiza', label: 'Analiză' },
     { id: 'dictionar', label: 'Dicționar' },
     { id: 'test', label: 'Teste' },
+    { id: 'joaca', label: 'Joacă' },
   ];
 
   const isProjector = fontScale === 'projector' || isFullscreen;
+  const showHeaderNav = activeSection !== 'home' && !isTestRunning;
+  const showHeaderSearch = activeSection !== 'test' && !isTestRunning;
 
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-stone-200/90 dark:border-slate-800 bg-[#FAF7F0]/95 dark:bg-[#0B111E]/95 backdrop-blur-sm">
-        <div className={`${isProjector ? 'max-w-none' : 'max-w-7xl'} mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3 md:gap-6`}>
-          <button
-            type="button"
-            onClick={() => onSelectSection('home')}
-            className="font-display text-xl sm:text-2xl font-bold italic tracking-tight text-stone-900 dark:text-amber-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
-          >
-            Luceafărul
-          </button>
+        <div
+          className={`${
+            isProjector ? 'max-w-none' : 'max-w-7xl'
+          } mx-auto px-3 sm:px-6 lg:px-8 min-h-14 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2`}
+        >
+          {isTestRunning ? (
+            <button
+              type="button"
+              onClick={() => onAttemptAbandonTest?.()}
+              title="Test în desfășurare — folosește «Spre lecții» pentru a renunța"
+              className="font-display text-xl sm:text-2xl font-bold italic tracking-tight text-stone-900 dark:text-amber-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+            >
+              <em>Luceafărul</em>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onSelectSection('home')}
+              className="font-display text-xl sm:text-2xl font-bold italic tracking-tight text-stone-900 dark:text-amber-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+            >
+              <em>Luceafărul</em>
+            </button>
+          )}
 
-          <nav aria-label="Navigare principală" className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-stone-700 dark:text-slate-300">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onSelectSection(item.id)}
-                  className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer hover:underline underline-offset-4 ${
-                    isActive
-                      ? 'font-bold text-stone-950 dark:text-amber-300 underline underline-offset-4'
-                      : 'hover:text-stone-950 dark:hover:text-amber-200'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
+          {showHeaderNav && (
+            <nav
+              aria-label="Navigare principală"
+              className="order-3 md:order-none w-full md:w-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 sm:gap-5 lg:gap-6 text-xs sm:text-sm font-medium text-stone-700 dark:text-slate-300"
+            >
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                const lockedByGame = isGamePlaying && item.id !== 'joaca';
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onSelectSection(item.id)}
+                    title={
+                      lockedByGame
+                        ? 'Joc în desfășurare — ieșirea va cere confirmare'
+                        : undefined
+                    }
+                    className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer hover:underline underline-offset-4 ${
+                      isActive
+                        ? 'font-bold text-stone-950 dark:text-amber-300 underline underline-offset-4'
+                        : lockedByGame
+                          ? 'opacity-70 hover:opacity-100 hover:text-stone-950 dark:hover:text-amber-200'
+                          : 'hover:text-stone-950 dark:hover:text-amber-200'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
 
-          {/* Icon-only theme & fullscreen projector controls at top-right */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Top-right compact icon controls: expandable loupe search, theme, projector */}
+          <div className="flex items-center gap-1.5 shrink-0 ml-auto md:ml-0">
+            {showHeaderSearch && (
+              <SearchBarHome
+                onOpenStanza={onOpenStanza}
+                onOpenStructureTablou={onOpenStructureTablou}
+                onOpenAnalysisTopic={onOpenAnalysisTopic}
+                onOpenDictionaryTerm={onOpenDictionaryTerm}
+              />
+            )}
+
             <button
               type="button"
               onClick={onToggleTheme}
@@ -154,63 +200,6 @@ export const HeroFramingHeader: React.FC<HeroFramingHeaderProps> = ({
             </button>
           </div>
         </div>
-
-        {/* Centered search bar on ALL pages except Teste */}
-        {activeSection !== 'test' && (
-          <div className="border-t border-stone-200/70 dark:border-slate-800/80 bg-[#F4EFE4]/85 dark:bg-[#0E1525]/90 px-4 py-2">
-            <div className={`${isProjector ? 'max-w-none' : 'max-w-7xl'} mx-auto flex flex-col gap-2`}>
-              <div className="flex justify-center">
-                <SearchBarHome
-                  compact
-                  onOpenStanza={onOpenStanza}
-                  onOpenStructureTablou={onOpenStructureTablou}
-                  onOpenAnalysisTopic={onOpenAnalysisTopic}
-                  onOpenDictionaryTerm={onOpenDictionaryTerm}
-                />
-              </div>
-              {activeSection !== 'home' && (
-                <div className="flex md:hidden flex-wrap items-center justify-center gap-1.5">
-                  {navItems.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => onSelectSection(item.id)}
-                      className={`px-2.5 py-1 text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
-                        activeSection === item.id
-                          ? 'border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-amber-500 text-white dark:text-slate-950'
-                          : 'border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-stone-800 dark:text-slate-200'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* On Teste page: search bar is hidden, show mobile nav only */}
-        {activeSection === 'test' && (
-          <div className="md:hidden border-t border-stone-200/70 dark:border-slate-800/80 bg-[#F4EFE4]/85 dark:bg-[#0E1525]/90 px-4 py-2">
-            <div className={`${isProjector ? 'max-w-none' : 'max-w-7xl'} mx-auto flex flex-wrap items-center justify-center gap-1.5`}>
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onSelectSection(item.id)}
-                  className={`px-2.5 py-1 text-xs font-semibold border cursor-pointer whitespace-nowrap shrink-0 ${
-                    activeSection === item.id
-                      ? 'border-stone-900 dark:border-amber-400 bg-stone-900 dark:bg-amber-500 text-white dark:text-slate-950'
-                      : 'border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-stone-800 dark:text-slate-200'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </header>
 
       {/* Hero shown on opening page (home) */}
@@ -227,50 +216,10 @@ export const HeroFramingHeader: React.FC<HeroFramingHeaderProps> = ({
               </div>
 
               {/* Centered artistic title + author right-aligned + subtitle centered + signature + buttons */}
-              <div className="order-1 lg:order-2 lg:col-span-6 text-center px-2 sm:px-4 py-1">
-                <div className="flex items-center justify-center gap-3 text-amber-800 dark:text-amber-400 mb-2">
-                  <span className="h-px w-10 sm:w-14 bg-amber-800/40 dark:bg-amber-400/40" />
-                  <MoonAndStarSvg className="w-8 h-8" />
-                  <span className="h-px w-10 sm:w-14 bg-amber-800/40 dark:bg-amber-400/40" />
-                </div>
+              <div className="order-1 lg:order-2 lg:col-span-6 text-center">
+                <PoemHeroTitleBlock />
 
-                <div className="w-full max-w-[30rem] mx-auto">
-                  <h1
-                    className="font-display italic font-bold text-stone-950 dark:text-amber-50 leading-none tracking-[0.02em] px-2 drop-shadow-[0_1px_0_rgba(146,64,14,0.16)]"
-                    style={{ fontSize: 'clamp(3.2rem, 6.4vw, 5.25rem)', textWrap: 'balance' }}
-                  >
-                    Luceafărul
-                  </h1>
-                  <p className="mt-1.5 pr-1 sm:pr-0 font-display italic font-semibold text-xl sm:text-2xl text-amber-900 dark:text-amber-300 text-right">
-                    M. Eminescu
-                  </p>
-                </div>
-
-                <p className="mt-2 inline-flex items-center justify-center gap-2 sm:gap-2.5 text-[15px] sm:text-base text-stone-800 dark:text-slate-200 font-medium text-center">
-                  <svg
-                    className="w-4 h-4 text-amber-500 dark:text-amber-300 shrink-0 sparkle-star drop-shadow-[0_0_5px_rgba(245,158,11,0.7)]"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 1.5l2.1 7.2L21.5 11l-7.4 2.3L12 20.5l-2.1-7.2L2.5 11l7.4-2.3L12 1.5z" />
-                  </svg>
-                  <span>text poetic, romantic, per. junimistă: 1883</span>
-                  <svg
-                    className="w-4 h-4 text-amber-500 dark:text-amber-300 shrink-0 sparkle-star sparkle-star-delay drop-shadow-[0_0_5px_rgba(245,158,11,0.7)]"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 1.5l2.1 7.2L21.5 11l-7.4 2.3L12 20.5l-2.1-7.2L2.5 11l7.4-2.3L12 1.5z" />
-                  </svg>
-                </p>
-
-                <div className="mt-3.5 flex flex-col items-center justify-center">
-                  <EminescuSignatureSvg className="h-14 sm:h-16 w-auto" />
-                </div>
-
-                {/* Main action buttons */}
+                {/* Primary action buttons */}
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
                   <button
                     type="button"
@@ -285,13 +234,6 @@ export const HeroFramingHeader: React.FC<HeroFramingHeaderProps> = ({
                     className="px-4 py-2.5 text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white/85 dark:bg-slate-900/85 text-stone-900 dark:text-slate-100 hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
                   >
                     Structură
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectSection('analiza')}
-                    className="px-4 py-2.5 text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white/85 dark:bg-slate-900/85 text-stone-900 dark:text-slate-100 hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
-                  >
-                    Analiză
                   </button>
                   <button
                     type="button"
@@ -310,12 +252,58 @@ export const HeroFramingHeader: React.FC<HeroFramingHeaderProps> = ({
                   </button>
                   <button
                     type="button"
+                    onClick={() => onSelectSection('joaca')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold border border-amber-800/50 dark:border-amber-400/50 bg-amber-900/10 dark:bg-amber-500/15 text-amber-950 dark:text-amber-200 hover:bg-amber-900/20 dark:hover:bg-amber-500/25 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                  >
+                    <Gamepad2 className="w-4 h-4 text-amber-800 dark:text-amber-400 shrink-0" />
+                    <span>Joacă</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={onOpenRecitation}
                     className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white/85 dark:bg-slate-900/85 text-stone-900 dark:text-amber-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
                   >
                     <Headphones className="w-4 h-4 text-amber-800 dark:text-amber-400 shrink-0" />
                     <span>Audio</span>
                   </button>
+                </div>
+
+                {/* Centered Analiză button + 4+4+4 equal compact columns + centered Opinii critice */}
+                <div className="mt-5 pt-4 border-t border-stone-300/70 dark:border-slate-700/70">
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => onSelectSection('analiza')}
+                      className="px-6 py-2 text-sm font-semibold border border-stone-300 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-stone-950 dark:text-amber-100 hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                    >
+                      Analiză
+                    </button>
+                  </div>
+
+                  <div className="mt-2.5 grid grid-cols-3 grid-flow-col grid-rows-4 gap-1 sm:gap-1.5 w-fit max-w-full mx-auto">
+                    {ANALYSIS_TOPICS.slice(0, 12).map((topic) => (
+                      <button
+                        key={topic.id}
+                        type="button"
+                        onClick={() => onOpenAnalysisTopic(topic.id)}
+                        className="inline-flex items-center justify-center w-full px-1.5 sm:px-2.5 py-1 text-[10.5px] sm:text-[12px] leading-tight font-semibold border border-stone-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-stone-800 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 text-center whitespace-normal sm:whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                      >
+                        {topic.shortTitle}
+                      </button>
+                    ))}
+                  </div>
+
+                  {ANALYSIS_TOPICS[12] && (
+                    <div className="mt-1.5 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => onOpenAnalysisTopic(ANALYSIS_TOPICS[12].id)}
+                        className="inline-flex items-center justify-center px-3 py-1 text-[11px] sm:text-[12px] leading-tight font-semibold border border-stone-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-stone-800 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 text-center whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                      >
+                        {ANALYSIS_TOPICS[12].shortTitle}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 

@@ -23,7 +23,7 @@ export const MarginalArchiveRail: React.FC = () => {
               <ArchivalImage
                 src={ARCHIVAL_PLATES.manuscript.src}
                 alt={ARCHIVAL_PLATES.manuscript.title}
-                fallbackTitle="Manuscris Luceafărul"
+                fallbackTitle='Manuscris „Luceafărul”'
                 className="w-full h-full object-cover"
               />
             </div>

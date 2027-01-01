@@ -55,6 +55,26 @@ export const ARCHIVAL_PLATES = {
     title: 'Peisaj nocturn: lacul, teii și luna',
     caption: 'Decor romantic eminescian: lacul liniștit, teii înfloriți, lumina selenar-stelară și contemplația nocturnă.',
   },
+  tablou1: {
+    src: '/src/assets/images/tablou_1_fereastra_1798827588254.jpg',
+    title: 'Fereastra și Luceafărul deasupra mării',
+    caption: 'Tabloul I: contemplarea astrului la fereastra castelului.',
+  },
+  tablou2: {
+    src: '/src/assets/images/tablou_2_metamorfoza_1798827589270.jpg',
+    title: 'Oglinda metamorfozelor: înger și demon',
+    caption: 'Tabloul II: cele două întrupări ale Luceafărului reflectate în oglindă.',
+  },
+  tablou3: {
+    src: '/src/assets/images/tablou_3_castel_idila_1798827590377.jpg',
+    title: 'Idila pământeană la castel',
+    caption: 'Tabloul III: apropierea dintre Cătălin și Cătălina în decor terestru.',
+  },
+  tablou4: {
+    src: '/src/assets/images/tablou_4_zbor_cosmic_1798827588917.jpg',
+    title: 'Zborul cosmic spre haosul primordial',
+    caption: 'Tabloul IV: călătoria intersiderală a lui Hyperion spre Demiurg.',
+  },
 };
 
 interface ArchivalImageProps {
@@ -186,5 +206,63 @@ export const LakeRipplesWindowSvg: React.FC<{ className?: string }> = ({ classNa
     <path d="M26 86C36 83 44 88 52 86C60 84 68 88 76 86" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.7" />
   </svg>
 );
+export const CosmicOrbitSvg: React.FC<{ className?: string }> = ({ className = 'w-20 h-20' }) => (
+  <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
+    <circle cx="50" cy="50" r="9" stroke="currentColor" strokeWidth="1.4" />
+    <ellipse cx="50" cy="50" rx="38" ry="15" transform="rotate(-24 50 50)" stroke="currentColor" strokeWidth="1.2" opacity="0.85" />
+    <ellipse cx="50" cy="50" rx="34" ry="12" transform="rotate(32 50 50)" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" opacity="0.7" />
+    <circle cx="20" cy="61" r="2.6" fill="currentColor" />
+    <circle cx="79" cy="39" r="2.2" fill="currentColor" />
+    <circle cx="67" cy="70" r="1.8" fill="currentColor" />
+  </svg>
+);
 
+/**
+ * Exact centered poetic title block shared across Home, Teste, and Joacă
+ * (moon/star divider, Luceafărul, right-aligned M. Eminescu, sparkle subtitle, signature).
+ */
+export const PoemHeroTitleBlock: React.FC = () => (
+  <div className="text-center px-2 sm:px-4 py-1">
+    <div className="flex items-center justify-center gap-3 text-amber-800 dark:text-amber-400 mb-2">
+      <span className="h-px w-10 sm:w-14 bg-amber-800/40 dark:bg-amber-400/40" />
+      <MoonAndStarSvg className="w-8 h-8" />
+      <span className="h-px w-10 sm:w-14 bg-amber-800/40 dark:bg-amber-400/40" />
+    </div>
 
+    <div className="w-full max-w-[30rem] mx-auto">
+      <h1
+        className="font-display italic font-bold text-stone-950 dark:text-amber-50 leading-none tracking-[0.02em] px-2 drop-shadow-[0_1px_0_rgba(146,64,14,0.16)]"
+        style={{ fontSize: 'clamp(3.2rem, 6.4vw, 5.25rem)', textWrap: 'balance' }}
+      >
+        Luceafărul
+      </h1>
+      <p className="mt-1.5 pr-1 sm:pr-0 font-display italic font-semibold text-xl sm:text-2xl text-amber-900 dark:text-amber-300 text-right">
+        M. Eminescu
+      </p>
+    </div>
+
+    <p className="mt-2 inline-flex items-center justify-center gap-2 sm:gap-2.5 text-[15px] sm:text-base text-stone-800 dark:text-slate-200 font-medium text-center">
+      <svg
+        className="w-4 h-4 text-amber-500 dark:text-amber-300 shrink-0 sparkle-star drop-shadow-[0_0_5px_rgba(245,158,11,0.7)]"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M12 1.5l2.1 7.2L21.5 11l-7.4 2.3L12 20.5l-2.1-7.2L2.5 11l7.4-2.3L12 1.5z" />
+      </svg>
+      <span>text poetic, romantic, per. junimistă: 1883</span>
+      <svg
+        className="w-4 h-4 text-amber-500 dark:text-amber-300 shrink-0 sparkle-star sparkle-star-delay drop-shadow-[0_0_5px_rgba(245,158,11,0.7)]"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M12 1.5l2.1 7.2L21.5 11l-7.4 2.3L12 20.5l-2.1-7.2L2.5 11l7.4-2.3L12 1.5z" />
+      </svg>
+    </p>
+
+    <div className="mt-3.5 flex flex-col items-center justify-center">
+      <EminescuSignatureSvg className="h-14 sm:h-16 w-auto" />
+    </div>
+  </div>
+);

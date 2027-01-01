@@ -10,7 +10,7 @@ export interface Stanza {
 }
 
 export const POEM_HEADER = {
-  title: 'Luceafărul de M. Eminescu',
+  title: '„Luceafărul” de M. Eminescu',
   subtitle: '- poezie romantică, per. junimistă: 1883 -',
 };
 

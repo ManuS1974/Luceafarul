@@ -61,6 +61,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.vertical-edge-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
 @keyframes star-twinkle {
   0%, 100% {
     opacity: 0.78;
@@ -78,6 +83,58 @@
 
 .sparkle-star-delay {
   animation-delay: 1.3s;
+}
+
+@keyframes ambient-drift-a {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--petal-opacity, 0.5);
+  }
+  50% {
+    transform: translate3d(24px, 50vh, 0) rotate(160deg);
+    opacity: var(--petal-opacity, 0.5);
+  }
+  90% {
+    opacity: var(--petal-opacity, 0.5);
+  }
+  100% {
+    transform: translate3d(-14px, 110vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ambient-drift-b {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--petal-opacity, 0.48);
+  }
+  50% {
+    transform: translate3d(-22px, 52vh, 0) rotate(-145deg);
+    opacity: var(--petal-opacity, 0.48);
+  }
+  90% {
+    opacity: var(--petal-opacity, 0.48);
+  }
+  100% {
+    transform: translate3d(18px, 110vh, 0) rotate(-290deg);
+    opacity: 0;
+  }
+}
+
+.ambient-drift-a {
+  animation: ambient-drift-a var(--drift-duration, 18s) linear var(--drift-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.ambient-drift-b {
+  animation: ambient-drift-b var(--drift-duration, 21s) linear var(--drift-delay, 0s) infinite;
+  will-change: transform, opacity;
 }
 
 @media print {
